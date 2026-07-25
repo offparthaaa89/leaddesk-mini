@@ -8,7 +8,7 @@ export const BUDGET_RANGES = [
   "$10,000+",
 ] as const;
 
-export const leadFormSchema = z.object({
+export const leadFormSchema = z.strictObject({
   name: z
     .string()
     .trim()
