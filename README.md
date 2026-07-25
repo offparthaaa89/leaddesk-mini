@@ -1,121 +1,47 @@
-🚀 LeadDesk Mini
+LeadDesk Mini
 
-A secure, production-ready lead capture and administration system
-
-Public website:https://leaddesk-mini-zeta-nine.vercel.app
-
-Admin login:https://leaddesk-mini-zeta-nine.vercel.app/admin/login
-
-📑 Table of Contents
+LeadDesk Mini is a production-deployed lead-capture and administration system built for NorthPeak Digital, a fictional digital agency. It provides a polished public website where prospective customers can submit project enquiries and a protected admin workspace where an authorised administrator can review, search, and update those leads.
 
 Overview
 
+The project was created as a Digital Heroes full-stack development task. It demonstrates an end-to-end workflow covering:
+
+Public lead capture
+
+Client-side and server-side validation
+
+Secure database persistence
+
+Protected administrator authentication
+
+Responsive lead management
+
+Persistent workflow status updates
+
+Row Level Security
+
+Production deployment
+
+The interface uses a navy-and-silver visual system across the public website, login page, loading state, and administration dashboard.
+
 Live Demo
 
-Admin Access
+Public website:https://leaddesk-mini-zeta-nine.vercel.app
 
-Features
+Admin URL
 
-Tech Stack
+Admin login:https://leaddesk-mini-zeta-nine.vercel.app/admin/login
 
-Architecture
+Demo Credentials
 
-Data Model
+These credentials must belong to a dedicated disposable demo account. Do not use a personal email address or reuse a personal password.
 
-API Contract
-
-Authentication
-
-Security and RLS
-
-Validation
-
-Local Setup
-
-Environment Variables
-
-Running Locally
-
-Testing
-
-Deployment
-
-Design Decisions
-
-Assumptions
-
-Known Limitations
-
-Future Improvements
-
-AI Usage
-
-Digital Heroes Task Credit
-
-🧭 Overview
-
-LeadDesk Mini is a production-deployed lead-capture and administration system built for NorthPeak Digital, a fictional digital agency.
-
-It provides:
-
-A polished public website where prospective customers can submit project enquiries, and a protected admin workspace where an authorised administrator can review, search, and update those leads.
-
-The project was created as a Digital Heroes full-stack development task and demonstrates an end-to-end workflow covering:
-
-Area
-
-What it demonstrates
-
-Public experience
-
-Responsive landing page and lead enquiry form
-
-Validation
-
-Client, server, database, and response validation
-
-Persistence
-
-Supabase PostgreSQL storage
-
-Authentication
-
-Protected administrator login
-
-Security
-
-Row Level Security and controlled access
-
-Lead workflow
-
-Search, status updates, rollback, and persistence
-
-Deployment
-
-Production deployment on Vercel
-
-The interface uses a consistent navy-and-silver visual system across the public website, login page, loading state, and administration dashboard.
-
-🌐 Live Demo
-
-Public website
-
-https://leaddesk-mini-zeta-nine.vercel.app
-
-Admin login
-
-https://leaddesk-mini-zeta-nine.vercel.app/admin/login
-
-🔐 Admin Access
-
-[!IMPORTANT]Use only a dedicated disposable demo account. Never use a personal email address or reuse a personal password.
-
-Email: [ADD YOUR NEW DEMO ADMIN EMAIL]
-Password: [ADD YOUR NEW DEMO ADMIN PASSWORD]
+Email: reviewer@leaddesk-demo.com
+Password: Leaddesk-mini@2026.
 
 The production database contains fictional customer enquiries created only for demonstration and evaluation.
 
-✨ Features
+Features
 
 Public website
 
@@ -149,11 +75,11 @@ Protected /admin route
 
 Persistent authenticated sessions
 
-Generic credential errors
+Generic credential errors that do not reveal whether an account exists
 
 Secure logout and redirect behavior
 
-Automatic redirect for unauthenticated visitors
+Unauthenticated users redirected to /admin/login
 
 Lead management
 
@@ -161,9 +87,9 @@ Server-rendered lead retrieval
 
 Newest-first ordering
 
-Summary cards for all workflow stages
+Summary cards for total, new, contacted, and closed leads
 
-Search by name, email, message, budget, or status
+Search by customer name, email, message, budget, or status
 
 Responsive desktop table
 
@@ -177,11 +103,11 @@ Automatic rollback when an update fails
 
 Status persistence after refresh
 
-Empty, loading, error, and no-result states
+Empty, loading, error, and no-search-result states
 
-🧰 Tech Stack
+Tech Stack
 
-Category
+Area
 
 Technology
 
@@ -229,7 +155,7 @@ Version control
 
 Git and GitHub
 
-🏗️ Architecture
+Architecture
 
 flowchart LR
     A[Public visitor] --> B[Next.js public website]
@@ -264,9 +190,9 @@ The server verifies the Supabase session and retrieves lead records.
 
 Status changes are sent to the protected PATCH endpoint.
 
-Database constraints and RLS limit permitted operations.
+The database constraint and RLS policy limit the permitted update.
 
-🗃️ Data Model
+Data Model
 
 The main application table is public.leads.
 
@@ -292,7 +218,7 @@ Selected project-budget range
 
 message
 
-Customer business or project description
+Description of the customer’s business or project
 
 status
 
@@ -306,7 +232,7 @@ updated_at
 
 Last update timestamp
 
-Allowed status values
+Allowed status values:
 
 new
 contacted
@@ -314,18 +240,18 @@ closed
 
 The database constrains status values so unsupported workflow states cannot be stored.
 
-Migration file
+The schema migration is located at:
 
 supabase/migrations/0001_create_leads_table.sql
 
-🔌 API Contract
+API Contract
 
 Create a lead
 
 POST /api/leads
 Content-Type: application/json
 
-Example request
+Example request:
 
 {
   "name": "Emma Carter",
@@ -334,22 +260,22 @@ Example request
   "message": "I run a small consulting firm and need a modern website that explains our services and generates qualified enquiries."
 }
 
-Possible outcomes
+Possible outcomes:
 
 Successful lead creation
 
 Validation error for invalid input
 
-Safe server or database error
+Server or database error with a safe public message
 
-The server controls the initial status instead of trusting a status supplied by the browser.
+The server controls the initial status rather than trusting a status supplied by the browser.
 
 Update lead status
 
 PATCH /api/admin/leads/:id/status
 Content-Type: application/json
 
-Example request
+Example request:
 
 {
   "status": "contacted"
@@ -369,7 +295,7 @@ Rejects unauthenticated or malformed requests
 
 Lead records are retrieved directly on the protected server-rendered admin page rather than through a public read endpoint.
 
-🔑 Authentication Approach
+Authentication Approach
 
 LeadDesk Mini uses Supabase email-and-password authentication.
 
@@ -377,7 +303,7 @@ Public signup is disabled.
 
 Anonymous authentication is disabled.
 
-Administrators are created manually in Supabase.
+The administrator is created manually in Supabase.
 
 The login form uses signInWithPassword.
 
@@ -389,77 +315,57 @@ The status-update API independently verifies the authenticated user.
 
 Logout removes the session and redirects to the login page.
 
-A hidden navigation link does not provide security. Access control is enforced independently of the interface.
+Authentication is checked both at the route level and inside protected server operations. A hidden navigation link alone would not provide security, so access control is enforced independently of the interface.
 
-🛡️ Security and RLS
+Security and RLS
 
 PostgreSQL Row Level Security is enabled for public.leads.
 
-Role
+The implemented access model is:
 
-Allowed actions
+Public visitors may insert valid lead fields.
 
-Public visitor
+New leads receive the controlled default status.
 
-Insert valid lead fields
+Authenticated administrators may read leads.
 
-Public visitor
+Authenticated administrators may update the status field.
 
-Cannot read existing leads
+Public users cannot read the lead database.
 
-Public visitor
+Public users cannot update lead records.
 
-Cannot update existing leads
+Delete access is not exposed through the application.
 
-Authenticated admin
+A Supabase service_role key is not used in the browser or application code.
 
-Read lead records
+This project uses a shared business workspace: authorised administrators see the same business leads. It does not implement separate per-admin ownership.
 
-Authenticated admin
+Sensitive values are stored in environment variables and are excluded from Git.
 
-Update lead status
-
-Application
-
-Does not expose delete functionality
-
-Additional protections:
-
-New leads receive a controlled default status.
-
-A Supabase service_role key is not used in the browser.
-
-Sensitive values are stored in environment variables.
-
-.env.local is excluded from Git.
-
-The project uses one shared business workspace.
-
-Per-admin lead ownership is not implemented.
-
-✅ Validation
+Validation
 
 Validation is implemented at multiple boundaries.
 
-1. Client-side validation
+Client-side validation
 
-The public form validates input before submission so users receive immediate feedback.
+The public form validates input before submission so users receive immediate, field-specific feedback.
 
-2. Server-side validation
+Server-side validation
 
-The API validates requests again because browser validation can be bypassed.
+The lead API validates the request again because browser validation can be bypassed.
 
-3. Database validation
+Database validation
 
-PostgreSQL constraints protect stored values, including workflow status.
+PostgreSQL constraints protect the stored data, including the allowed status values.
 
-4. Response validation
+Response validation
 
 Admin lead records and status-update responses are validated before the interface trusts and displays them.
 
 This layered approach prevents the application from depending on only one validation boundary.
 
-💻 Local Setup
+Local Setup
 
 Prerequisites
 
@@ -482,11 +388,11 @@ npm install
 
 Configure Supabase
 
-Run the migration:
+Create a Supabase project and run the migration found at:
 
 supabase/migrations/0001_create_leads_table.sql
 
-Create a dedicated administrator:
+Create a dedicated administrator under:
 
 Supabase Dashboard
 → Authentication
@@ -495,7 +401,7 @@ Supabase Dashboard
 
 Keep public signup disabled.
 
-🔧 Environment Variables
+Environment Variables
 
 Create a .env.local file in the project root:
 
@@ -506,17 +412,17 @@ Add:
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 
-Never commit
+Never commit:
 
 .env.local
 
-Supabase secret or service_role keys
+A Supabase secret or service_role key
 
 The database password
 
 A personal or reused administrator password
 
-▶️ Running Locally
+Running Locally
 
 Start the development server:
 
@@ -524,85 +430,71 @@ npm run dev
 
 Open:
 
-Public website:  http://localhost:3000
-Admin login:     http://localhost:3000/admin/login
-Admin dashboard: http://localhost:3000/admin
+Public website: http://localhost:3000
+Admin login:    http://localhost:3000/admin/login
+Admin dashboard:http://localhost:3000/admin
 
-🧪 Testing
+Testing
 
 Automated checks
 
 npm run lint
 npm run build
 
-Both commands were completed successfully before deployment.
+Both commands were run successfully before deployment.
 
 Manual verification
 
-Public flow
+The following flows were manually tested locally and in production:
 
-Valid lead submission
+Valid public lead submission
 
-Required-field feedback
-
-Invalid-input feedback
+Required-field and invalid-input feedback
 
 Network-error handling
 
-Database persistence
-
-Authentication flow
+Lead persistence in Supabase
 
 Correct administrator login
 
-Generic incorrect-login error
+Incorrect-login generic error
 
-Session persistence
+Session persistence after refresh
 
-Unauthenticated admin redirect
+Unauthenticated /admin redirect
 
-Logout
+Dashboard record loading
 
-Post-logout route protection
+Search and no-result behavior
 
-Incognito access protection
-
-Dashboard flow
-
-Lead loading
-
-Search
-
-No-result state
-
-All three status changes
+Status changes across all three workflow states
 
 Immediate summary-count updates
 
 Status persistence after refresh
 
-Failed update rollback
+Failed status-update rollback
 
-Interface checks
+Logout and post-logout route protection
+
+Incognito access protection
 
 Keyboard focus visibility
 
-Mobile, tablet, and desktop layouts
+Responsive layouts at mobile, tablet, and desktop widths
 
-No horizontal overflow
+Horizontal-overflow and browser-console checks
 
-No browser-console errors
+Deployment
 
-🚀 Deployment
+The application is deployed on Vercel from the GitHub repository.
 
-The application is deployed on Vercel from the connected GitHub repository.
-
-Production environment variables
+Production environment variables configured in Vercel:
 
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
-Supabase Auth URL configuration
+Supabase Auth URL configuration includes:
 
 Site URL:
 https://leaddesk-mini-zeta-nine.vercel.app
@@ -613,116 +505,104 @@ https://leaddesk-mini-zeta-nine.vercel.app/**
 
 Future pushes to the connected production branch can trigger new Vercel deployments.
 
-🧠 Design Decisions
+Design Decisions
 
-1. Next.js and Supabase for the complete workflow
+1. Next.js and Supabase were selected for the complete workflow
 
-Next.js provides the public interface, protected server-rendered pages, API route handlers, routing, and deployment workflow in one TypeScript application.
+Next.js provides the public interface, server-rendered protected page, API route handlers, routing, and deployment workflow in one TypeScript application. Supabase provides PostgreSQL, authentication, and Row Level Security without requiring a separate custom authentication server. This combination kept the project focused while still demonstrating real full-stack boundaries.
 
-Supabase provides PostgreSQL, authentication, and Row Level Security without requiring a separate custom authentication server.
+2. Validation exists on the client, server, and database
 
-2. Validation at multiple boundaries
-
-Client validation improves usability, but it cannot be treated as a security boundary. The server validates every request again, and database constraints provide a final integrity layer.
+Client validation improves usability, but it cannot be treated as a security boundary because requests can be sent without the interface. The server therefore validates every API request again, while database constraints provide a final integrity layer.
 
 3. Public administrator signup is disabled
 
-Lead records contain customer contact information. Allowing unrestricted account registration could let unknown users access protected business data.
+Lead records contain customer contact information, so allowing unrestricted account registration would let unknown users become authenticated and potentially access protected business data. Administrators are created manually instead.
 
 4. Lead statuses are database constrained
 
-The workflow supports only new, contacted, and closed. Enforcing those values in PostgreSQL prevents invalid states.
+The workflow supports only new, contacted, and closed. Enforcing those values in PostgreSQL prevents invalid states from being introduced by a faulty client or malformed request.
 
-5. RLS protects data at the database layer
+5. RLS protects lead records even when the database is called directly
 
-Interface protection alone is insufficient. Row Level Security applies authorization even when the database is called directly.
+Interface-level protection is not sufficient. Row Level Security applies authorization at the database layer so public users cannot read or update existing leads.
 
-6. Desktop tables become mobile cards
+6. The desktop table becomes cards on smaller screens
 
-A six-column table works well on wide screens but is difficult to use on mobile devices. Responsive cards preserve the same information without horizontal scrolling.
+A six-column table is useful for scanning records on a wide screen but becomes difficult to read and operate on mobile devices. Responsive cards preserve the same information and controls without forcing horizontal scrolling.
 
 7. Status updates use optimistic feedback with rollback
 
-The interface reflects a selected status immediately. If the request fails, it restores the previous confirmed value and explains the failure.
+The interface reflects a selected status immediately for responsiveness. If the server rejects the request or the network fails, the control restores the previous confirmed value and explains the failure.
 
-📌 Assumptions
+Assumptions
 
 NorthPeak Digital is a fictional business.
 
-The application uses one shared business lead workspace.
+The application has one shared business lead workspace.
 
 Administrators are created manually in Supabase.
 
-Production demonstration leads contain fictional information.
+All production demonstration leads contain fictional information.
 
-The task requires three workflow statuses.
+The task requires three workflow statuses only.
 
-Public visitors can submit enquiries but cannot read them.
+Public visitors can submit enquiries but cannot read stored enquiries.
 
-External CRM and email integrations are outside the current scope.
+Email notifications and external CRM integrations are outside the current scope.
 
-⚠️ Known Limitations
+Known Limitations
 
-No role hierarchy
+No role hierarchy beyond authenticated and unauthenticated access
 
 No per-administrator lead ownership
 
 No lead deletion or editing interface
 
-No pagination for large lead volumes
+No pagination for very large lead volumes
 
-No advanced filtering or sorting
+No advanced filtering or sorting controls
 
 No automated email notifications
 
 No password-recovery workflow for the fictional demo email
 
-No status-change audit history
+No audit history for status changes
 
 No automated unit, integration, or end-to-end test suite
 
-A shared public demo account can be misused
+A publicly shared demo account can be misused and should be rotated or removed after evaluation
 
-🔭 Future Improvements
+Future Improvements
 
-Role-based access control
+Add role-based access control
 
-Immutable status-change audit log
+Add an immutable status-change audit log
 
-Pagination and server-side filtering
+Add pagination and server-side filtering
 
-Lead notes and assignment
+Add lead notes and assignment
 
-Email notifications
+Add email notifications
 
-CSV export
+Add CSV export
 
-Rate limiting
+Add rate limiting and abuse protection to the public form
 
-CAPTCHA or bot detection
+Add CAPTCHA or bot-detection controls
 
-Automated unit, integration, and end-to-end tests
+Add automated unit, integration, and end-to-end tests
 
-Secure password recovery
+Add a secure password-recovery process
 
-Lead-source and conversion analytics
+Add analytics for lead sources and conversion stages
 
-Custom domain and production monitoring
+Add custom domains and structured monitoring
 
-🤖 AI Usage
+AI Usage
 
-I used ChatGPT as a development assistant during planning, implementation review, debugging, UI refinement, testing preparation, and README drafting.
+I used ChatGPT as a development assistant during planning, implementation review, debugging, UI refinement, testing preparation, and README drafting. It helped me compare implementation approaches, understand errors, and identify security and usability checks. I personally reviewed the generated suggestions, chose the project structure and design direction, implemented and adjusted the code, configured Supabase and Vercel, tested the complete workflow, and verified the final behavior before submission.
 
-It helped me compare implementation approaches, understand errors, and identify security and usability checks.
+Digital Heroes Task Credit
 
-I personally reviewed the suggestions, selected the project structure and design direction, implemented and adjusted the code, configured Supabase and Vercel, tested the full workflow, and verified the final behavior before submission.
-
-🎓 Digital Heroes Task Credit
-
-This project was created as part of a full-stack development task provided by Digital Heroes.
-
-The implementation, design decisions, testing, deployment, and final project presentation were completed specifically for the task.
-
-Built with Next.js, Supabase, TypeScript, and Tailwind CSS
-
-Live: https://leaddesk-mini-zeta-nine.vercel.app
+This project was created as part of a full-stack development task provided by Digital Heroes. The implementation, design decisions, testing, deployment, and final project presentation were completed specifically for the task.
