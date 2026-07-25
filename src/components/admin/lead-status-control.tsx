@@ -1,10 +1,10 @@
 "use client";
 
 import {
-    useId,
-    useState,
-    type ChangeEvent,
-  } from "react";
+  useId,
+  useState,
+  type ChangeEvent,
+} from "react";
 
 import type { LeadRecord } from "@/lib/validation/lead-record";
 import { leadStatusSchema } from "@/lib/validation/lead-record";
@@ -30,6 +30,24 @@ type StatusFeedback =
       message: string;
     }
   | null;
+
+const statusStyles = {
+  new: {
+    select:
+      "border-sky-300/25 bg-sky-300/10 text-sky-100 hover:border-sky-300/45 focus:border-sky-300 focus:ring-sky-300/10",
+    dot: "bg-sky-300",
+  },
+  contacted: {
+    select:
+      "border-amber-300/25 bg-amber-300/10 text-amber-100 hover:border-amber-300/45 focus:border-amber-300 focus:ring-amber-300/10",
+    dot: "bg-amber-300",
+  },
+  closed: {
+    select:
+      "border-emerald-300/25 bg-emerald-300/10 text-emerald-100 hover:border-emerald-300/45 focus:border-emerald-300 focus:ring-emerald-300/10",
+    dot: "bg-emerald-300",
+  },
+} as const;
 
 function getServerErrorMessage(
   responseBody: unknown,
@@ -179,8 +197,11 @@ export function LeadStatusControl({
     }
   }
 
+  const presentation =
+    statusStyles[selectedStatus];
+
   return (
-    <div className="min-w-36">
+    <div className="min-w-40">
       <label
         htmlFor={`status-${lead.id}`}
         className="sr-only"
@@ -188,50 +209,120 @@ export function LeadStatusControl({
         Update status for {lead.name}
       </label>
 
-      <select
-        id={`status-${lead.id}`}
-        value={selectedStatus}
-        disabled={isUpdating}
-        onChange={handleStatusChange}
-        aria-busy={isUpdating}
-        aria-describedby={
-          feedback ? feedbackId : undefined
-        }
-        className="min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 outline-none transition hover:border-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-100 disabled:cursor-wait disabled:bg-slate-100 disabled:text-slate-500"
-      >
-        <option value="new">New</option>
-        <option value="contacted">
-          Contacted
-        </option>
-        <option value="closed">
-          Closed
-        </option>
-      </select>
-
-      {isUpdating && (
-        <p className="mt-2 text-xs font-semibold text-slate-500">
-          Saving...
-        </p>
-      )}
-
-      {!isUpdating && feedback && (
-        <p
-          id={feedbackId}
-          role={
-            feedback.type === "error"
-              ? "alert"
-              : "status"
-          }
-          aria-live="polite"
-          className={`mt-2 text-xs font-semibold ${
-            feedback.type === "success"
-              ? "text-emerald-700"
-              : "text-red-700"
-          }`}
+      <div className="relative">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2"
         >
-          {feedback.message}
-        </p>
-      )}
+          {isUpdating ? (
+            <span className="block size-3.5 animate-spin rounded-full border-2 border-[#bcbcbc]/25 border-t-[#d7d7d9]" />
+          ) : (
+            <span
+              className={`block size-2 rounded-full shadow-[0_0_12px_currentColor] ${presentation.dot}`}
+            />
+          )}
+        </span>
+
+        <select
+          id={`status-${lead.id}`}
+          value={selectedStatus}
+          disabled={isUpdating}
+          onChange={handleStatusChange}
+          aria-busy={isUpdating}
+          aria-describedby={
+            feedback ? feedbackId : undefined
+          }
+          className={`min-h-10 w-full appearance-none rounded-xl border py-2 pl-8 pr-9 text-sm font-extrabold outline-none transition duration-200 focus:ring-4 disabled:cursor-wait disabled:border-[#4a4959]/50 disabled:bg-[#2a2d40]/55 disabled:text-[#83828a] ${presentation.select}`}
+        >
+          <option
+            value="new"
+            className="bg-[#131c31] text-[#f8fafc]"
+          >
+            New
+          </option>
+
+          <option
+            value="contacted"
+            className="bg-[#131c31] text-[#f8fafc]"
+          >
+            Contacted
+          </option>
+
+          <option
+            value="closed"
+            className="bg-[#131c31] text-[#f8fafc]"
+          >
+            Closed
+          </option>
+        </select>
+
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#bcbcbc]"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            className="size-4"
+          >
+            <path
+              d="m6 8 4 4 4-4"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </div>
+
+      <div
+        id={feedback ? feedbackId : undefined}
+        className="mt-2 min-h-5"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {isUpdating && (
+          <p className="flex items-center gap-2 text-xs font-semibold text-[#bcbcbc]">
+            <span
+              aria-hidden="true"
+              className="size-1.5 animate-pulse rounded-full bg-[#d7d7d9]"
+            />
+
+            Saving status...
+          </p>
+        )}
+
+        {!isUpdating && feedback && (
+          <p
+            role={
+              feedback.type === "error"
+                ? "alert"
+                : "status"
+            }
+            className={`flex items-start gap-2 text-xs font-semibold leading-5 ${
+              feedback.type === "success"
+                ? "text-emerald-300"
+                : "text-red-300"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full text-[10px] font-black ${
+                feedback.type === "success"
+                  ? "bg-emerald-300/15"
+                  : "bg-red-300/15"
+              }`}
+            >
+              {feedback.type === "success"
+                ? "✓"
+                : "!"}
+            </span>
+
+            <span>{feedback.message}</span>
+          </p>
+        )}
+      </div>
     </div>
   );
 }
