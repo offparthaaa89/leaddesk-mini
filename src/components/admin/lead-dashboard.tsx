@@ -1,11 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import {
+  useCallback,
+  useMemo,
+  useState,
+} from "react";
 
+import { LeadStatusControl } from "@/components/admin/lead-status-control";
 import type {
   LeadRecord,
   LeadStatus,
 } from "@/lib/validation/lead-record";
+import type { LeadStatusUpdateRecord } from "@/lib/validation/lead-status-update";
 
 type LeadDashboardProps = {
   leads: LeadRecord[];
@@ -69,30 +75,28 @@ function StatusBadge({
   );
 }
 
-function ReadOnlyStatusControl({
-  lead,
-}: {
-  lead: LeadRecord;
-}) {
-  return (
-    <select
-      defaultValue={lead.status}
-      disabled
-      aria-label={`Status for ${lead.name}`}
-      title="Status updates will be enabled in Stage 10."
-      className="min-h-10 rounded-xl border border-slate-200 bg-slate-100 px-3 text-sm font-semibold text-slate-500 disabled:cursor-not-allowed"
-    >
-      <option value="new">New</option>
-      <option value="contacted">Contacted</option>
-      <option value="closed">Closed</option>
-    </select>
-  );
-}
-
 export function LeadDashboard({
-  leads,
+  leads: initialLeads,
 }: LeadDashboardProps) {
+  const [leads, setLeads] = useState(initialLeads);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const handleLeadUpdated = useCallback(
+    (updatedLead: LeadStatusUpdateRecord) => {
+      setLeads((currentLeads) =>
+        currentLeads.map((lead) =>
+          lead.id === updatedLead.id
+            ? {
+                ...lead,
+                status: updatedLead.status,
+                updated_at: updatedLead.updated_at,
+              }
+            : lead,
+        ),
+      );
+    },
+    [],
+  );
 
   const normalizedSearchQuery = searchQuery
     .trim()
@@ -418,8 +422,9 @@ export function LeadDashboard({
                         </td>
 
                         <td className="px-5 py-5">
-                          <ReadOnlyStatusControl
+                          <LeadStatusControl
                             lead={lead}
+                            onUpdated={handleLeadUpdated}
                           />
                         </td>
                       </tr>
@@ -492,8 +497,9 @@ export function LeadDashboard({
                         Update status
                       </p>
 
-                      <ReadOnlyStatusControl
+                      <LeadStatusControl
                         lead={lead}
+                        onUpdated={handleLeadUpdated}
                       />
                     </div>
                   </article>
